@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ターゲットバードゴルフ｜スコア（6ホール）</title>
+  <style>
+    :root { --bg:#0b1220; --card:#111b2e; --muted:#9fb0d0; --text:#eaf1ff; --line:#22304d; --accent:#7aa2ff; --danger:#ff6b6b; }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      background: linear-gradient(180deg, #071022 0%, #0b1220 60%, #0b1220 100%);
+      color:var(--text);
+    }
+    .wrap{ max-width: 980px; margin: 0 auto; padding: 18px; }
+    header{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    header h1{ font-size: 18px; margin:0; letter-spacing:.02em; }
+    .pill{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .chip{
+      border:1px solid var(--line); background: rgba(255,255,255,.03);
+      padding:6px 10px; border-radius:999px; color:var(--muted); font-size:12px;
+    }
+    .grid{ display:grid; gap: 12px; }
+    .card{
+      background: rgba(17,27,46,.92);
+      border:1px solid rgba(34,48,77,.9);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .card h2{ font-size:14px; margin:0 0 10px; color:#cfe0ff; }
+    label{ display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    input[type="text"], input[type="number"], input[type="date"]{
+      width:100%;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      outline:none;
+    }
+    input[type="number"]{ appearance: textfield; }
+    input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .row{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 680px){ .row{ grid-template-columns: 1fr; } }
+
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; }
+    button{
+      border:1px solid var(--line);
+      background: rgba(122,162,255,.16);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 600;
+    }
+    button.primary{
+      background: rgba(122,162,255,.28);
+      border-color: rgba(122,162,255,.45);
+    }
+    button.ghost{
+      background: rgba(255,255,255,.03);
+    }
+    button.danger{
+      background: rgba(255,107,107,.16);
+      border-color: rgba(255,107,107,.3);
+      color: #ffd0d0;
+    }
+    button:disabled{
+      opacity:.45; cursor:not-allowed;
+    }
+
+    .muted{ color: var(--muted); font-size: 12px; }
+    .error{ color:#ffd0d0; font-size: 12px; display:none; margin-top:8px; }
+
+    /* PAR inputs */
+    .par-grid{ display:grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    @media (max-width: 680px){ .par-grid{ grid-template-columns: repeat(3, 1fr); } }
+
+    /* scoring */
+    .hole{
+      border:1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(255,255,255,.02);
+    }
+    .hole-head{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;
+    }
+    .hole-title{ font-weight: 800; letter-spacing:.02em; }
+    .hole-par{ display:flex; align-items:center; gap:8px; }
+    .hole-par input{ width: 90px; }
+
+    table{ width:100%; border-collapse: collapse; }
+    th, td{
+      border-top: 1px solid rgba(34,48,77,.65);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th{ font-size: 12px; color: var(--muted); font-weight: 700; }
+    td.name{ width: 34%; font-weight: 700; }
+    .score-ctl{
+      display:flex; align-items:center; gap:8px; justify-content:flex-end;
+    }
+    .score-ctl button{
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-weight: 900;
+      min-width: 40px;
+    }
+    .score-ctl input{
+      width: 90px;
+      text-align:center;
+      font-weight: 800;
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .sticky{
+      position: sticky;
+      bottom: 10px;
+      margin-top: 14px;
+    }
+    .summary{
+      display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:flex-end;
+    }
+    .summary .box{
+      flex: 1 1 240px;
+      border:1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(0,0,0,.15);
+    }
+    .summary .box h3{ margin:0 0 8px; font-size: 12px; color: var(--muted); }
+    .summary .list{ display:flex; flex-direction:column; gap:6px; }
+    .kv{ display:flex; justify-content:space-between; gap:12px; }
+    .kv span:first-child{ color:#cfe0ff; font-weight:700; }
+    .kv span:last-child{ font-weight:900; }
+    .kv .delta{ color: var(--muted); font-weight:700; margin-left:8px; }
+    .hint{ margin-top:10px; font-size:12px; color:var(--muted); line-height:1.5; }
+    .hidden{ display:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>ターゲットバードゴルフ｜スコア（6ホール）</h1>
+      <div class="pill" id="headerPills"></div>
+    </header>
+
+    <!-- Screen 1: Party Setup -->
+    <section id="screenSetup" class="grid">
+      <div class="card">
+        <h2>ラウンド情報</h2>
+        <div class="row">
+          <div>
+            <label>ラウンド名（任意）</label>
+            <input id="roundName" type="text" placeholder="例：朝練 / 市民大会 / 〇〇コース" />
+          </div>
+          <div>
+            <label>日付</label>
+            <input id="roundDate" type="date" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>コース名（任意）</label>
+          <input id="courseName" type="text" placeholder="例：鶴ヶ島運動公園" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>パーティー登録（最大5人）</h2>
+        <div class="row">
+          <div><label>プレイヤー1（必須）</label><input id="p1" type="text" placeholder="名前" /></div>
+          <div><label>プレイヤー2（任意）</label><input id="p2" type="text" placeholder="名前" /></div>
+          <div><label>プレイヤー3（任意）</label><input id="p3" type="text" placeholder="名前" /></div>
+          <div><label>プレイヤー4（任意）</label><input id="p4" type="text" placeholder="名前" /></div>
+          <div><label>プレイヤー5（任意）</label><input id="p5" type="text" placeholder="名前" /></div>
+        </div>
+        <div class="hint">※空欄は参加しない扱いになります。</div>
+      </div>
+
+      <div class="card">
+        <h2>PAR設定（全6ホール）</h2>
+        <div class="par-grid">
+          <div><label>H1</label><input id="par1" type="number" min="1" max="20" inputmode="numeric" placeholder="PAR" /></div>
+          <div><label>H2</label><input id="par2" type="number" min="1" max="20" inputmode="numeric" placeholder="PAR" /></div>
+          <div><label>H3</label><input id="par3" type="number" min="1" max="20" inputmode="numeric" placeholder="PAR" /></div>
+          <div><label>H4</label><input id="par4" type="number" min="1" max="20" inputmode="numeric" placeholder="PAR" /></div>
+          <div><label>H5</label><input id="par5" type="number" min="1" max="20" inputmode="numeric" placeholder="PAR" /></div>
+          <div><label>H6</label><input id="par6" type="number" min="1" max="20" inputmode="numeric" placeholder="PAR" /></div>
+        </div>
+        <div class="btns" style="margin-top:10px;">
+          <button class="ghost" id="btnParAll3">PARを全部3に</button>
+          <button class="ghost" id="btnParAll4">PARを全部4に</button>
+          <button class="danger" id="btnResetAll">全データ初期化</button>
+        </div>
+        <div class="error" id="setupError"></div>
+      </div>
+
+      <div class="card">
+        <div class="btns">
+          <button class="primary" id="btnGoScore">スコア入力へ</button>
+          <button class="ghost" id="btnLoad">保存データを読み込む</button>
+          <span class="muted" id="saveState"></span>
+        </div>
+        <div class="hint">
+          保存は自動です（この端末のブラウザ内に保存されます）。別端末共有は次に追加できます。
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: Scoring -->
+    <section id="screenScore" class="grid hidden">
+      <div class="card">
+        <div class="btns" style="justify-content:space-between; align-items:center;">
+          <div class="btns">
+            <button class="ghost" id="btnBack">← パーティー/設定へ</button>
+            <button class="ghost" id="btnClearScores">スコアだけクリア</button>
+          </div>
+          <span class="muted" id="scoreSaveState"></span>
+        </div>
+      </div>
+
+      <div class="card" id="holesContainer">
+        <!-- holes inserted here -->
+      </div>
+
+      <div class="card sticky">
+        <div class="summary">
+          <div class="box">
+            <h3>合計（6ホール）</h3>
+            <div class="list" id="totalList"></div>
+          </div>
+          <div class="box">
+            <h3>PAR合計</h3>
+            <div class="list" id="parList"></div>
+          </div>
+        </div>
+        <div class="hint">
+          PAR差は「TOTAL - PAR合計」です（+はオーバー、-はアンダー）。
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "tbg_score_v1_6holes";
+
+  const $ = (id) => document.getElementById(id);
+
+  const els = {
+    headerPills: $("headerPills"),
+    screenSetup: $("screenSetup"),
+    screenScore: $("screenScore"),
+
+    roundName: $("roundName"),
+    roundDate: $("roundDate"),
+    courseName: $("courseName"),
+
+    players: [$("p1"), $("p2"), $("p3"), $("p4"), $("p5")],
+    pars: [$("par1"), $("par2"), $("par3"), $("par4"), $("par5"), $("par6")],
+
+    setupError: $("setupError"),
+    saveState: $("saveState"),
+    scoreSaveState: $("scoreSaveState"),
+
+    btnParAll3: $("btnParAll3"),
+    btnParAll4: $("btnParAll4"),
+    btnResetAll: $("btnResetAll"),
+    btnGoScore: $("btnGoScore"),
+    btnLoad: $("btnLoad"),
+
+    btnBack: $("btnBack"),
+    btnClearScores: $("btnClearScores"),
+
+    holesContainer: $("holesContainer"),
+    totalList: $("totalList"),
+    parList: $("parList"),
+  };
+
+  const todayISO = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,"0");
+    const day = String(d.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  };
+
+  /** App state */
+  let state = {
+    meta: { roundName: "", roundDate: todayISO(), courseName: "" },
+    players: ["", "", "", "", ""],   // max 5
+    pars: [3,3,3,3,3,3],             // 6 holes
+    // strokes[playerIndex][holeIndex] = number|null
+    strokes: Array.from({length:5}, () => Array.from({length:6}, () => null)),
+    updatedAt: null
+  };
+
+  function sanitizePlayers(arr){
+    return arr.map(x => (x ?? "").trim()).slice(0,5);
+  }
+
+  function activePlayers(){
+    const names = sanitizePlayers(state.players).filter((n, i) => n.length > 0);
+    return names;
+  }
+
+  function playersWithIndex(){
+    // keep original indices so strokes align
+    return sanitizePlayers(state.players)
+      .map((name, idx) => ({ name, idx }))
+      .filter(p => p.name.length > 0);
+  }
+
+  function totalPar(){
+    return state.pars.reduce((a,b) => a + (Number.isFinite(b) ? b : 0), 0);
+  }
+
+  function playerTotal(idx){
+    return state.strokes[idx].reduce((sum, v) => sum + (Number.isFinite(v) ? v : 0), 0);
+  }
+
+  function validateSetup(){
+    const p1 = (els.players[0].value || "").trim();
+    if (!p1) return "プレイヤー1は必須です。";
+
+    for (let i=0;i<6;i++){
+      const v = Number(els.pars[i].value);
+      if (!Number.isFinite(v) || v <= 0) return `H${i+1} のPARを入力してください。`;
+    }
+
+    // optional: warn duplicates
+    const names = els.players.map(e => (e.value||"").trim()).filter(Boolean);
+    const dup = names.find((n, i) => names.indexOf(n) !== i);
+    if (dup) return `同じ名前「${dup}」が複数あります（必要なら変更してください）。`;
+
+    return null;
+  }
+
+  function save(reason="自動保存"){
+    state.updatedAt = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const t = new Date();
+    const stamp = `${t.getHours().toString().padStart(2,"0")}:${t.getMinutes().toString().padStart(2,"0")}:${t.getSeconds().toString().padStart(2,"0")}`;
+    els.saveState.textContent = `${reason}：${stamp}`;
+    els.scoreSaveState.textContent = `${reason}：${stamp}`;
+    renderHeaderPills();
+  }
+
+  function load(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    try{
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.meta || !parsed.players || !parsed.pars || !parsed.strokes) return false;
+      state = parsed;
+      return true;
+    }catch{
+      return false;
+    }
+  }
+
+  function resetAll(){
+    state = {
+      meta: { roundName: "", roundDate: todayISO(), courseName: "" },
+      players: ["", "", "", "", ""],
+      pars: [3,3,3,3,3,3],
+      strokes: Array.from({length:5}, () => Array.from({length:6}, () => null)),
+      updatedAt: null
+    };
+    localStorage.removeItem(STORAGE_KEY);
+    bindSetupToUI();
+    renderHeaderPills();
+    renderScoreScreen();
+    els.saveState.textContent = "初期化しました";
+    els.scoreSaveState.textContent = "初期化しました";
+  }
+
+  function clearScoresOnly(){
+    state.strokes = Array.from({length:5}, () => Array.from({length:6}, () => null));
+    save("スコアをクリア");
+    renderScoreScreen();
+  }
+
+  function bindSetupToUI(){
+    els.roundName.value = state.meta.roundName || "";
+    els.roundDate.value = state.meta.roundDate || todayISO();
+    els.courseName.value = state.meta.courseName || "";
+
+    state.players.forEach((v,i)=> els.players[i].value = v || "");
+    state.pars.forEach((v,i)=> els.pars[i].value = Number.isFinite(v) ? v : "");
+  }
+
+  function pullSetupFromUI(){
+    state.meta.roundName = (els.roundName.value || "").trim();
+    state.meta.roundDate = els.roundDate.value || todayISO();
+    state.meta.courseName = (els.courseName.value || "").trim();
+
+    state.players = els.players.map(e => (e.value || "").trim()).slice(0,5);
+    state.pars = els.pars.map(e => Number(e.value)).slice(0,6);
+  }
+
+  function renderHeaderPills(){
+    const names = activePlayers();
+    const parts = [];
+    if (state.meta.roundDate) parts.push(state.meta.roundDate);
+    if (state.meta.courseName) parts.push(state.meta.courseName);
+    if (state.meta.roundName) parts.push(state.meta.roundName);
+    if (names.length) parts.push(`参加：${names.join(" / ")}`);
+
+    els.headerPills.innerHTML = parts.map(x => `<span class="chip">${escapeHtml(x)}</span>`).join("");
+  }
+
+  function escapeHtml(s){
+    return String(s)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#39;");
+  }
+
+  function showSetupError(msg){
+    if (!msg){
+      els.setupError.style.display = "none";
+      els.setupError.textContent = "";
+      return;
+    }
+    els.setupError.style.display = "block";
+    els.setupError.textContent = msg;
+  }
+
+  function goToScore(){
+    // validate and commit setup
+    const err = validateSetup();
+    if (err) { showSetupError(err); return; }
+    showSetupError(null);
+
+    pullSetupFromUI();
+
+    // Ensure strokes rows exist for 5, 6
+    if (!Array.isArray(state.strokes) || state.strokes.length !== 5){
+      state.strokes = Array.from({length:5}, () => Array.from({length:6}, () => null));
+    }
+    for (let i=0;i<5;i++){
+      if (!Array.isArray(state.strokes[i]) || state.strokes[i].length !== 6){
+        state.strokes[i] = Array.from({length:6}, () => null);
+      }
+    }
+
+    save("設定保存");
+    renderScoreScreen();
+    els.screenSetup.classList.add("hidden");
+    els.screenScore.classList.remove("hidden");
+  }
+
+  function goToSetup(){
+    bindSetupToUI();
+    els.screenScore.classList.add("hidden");
+    els.screenSetup.classList.remove("hidden");
+  }
+
+  function renderScoreScreen(){
+    const ps = playersWithIndex(); // {name, idx}
+    // If none (shouldn't happen if validated), still render placeholder
+    els.holesContainer.innerHTML = "";
+
+    for (let h=0; h<6; h++){
+      const holeDiv = document.createElement("div");
+      holeDiv.className = "hole";
+
+      const parVal = Number.isFinite(state.pars[h]) ? state.pars[h] : "";
+
+      holeDiv.innerHTML = `
+        <div class="hole-head">
+          <div class="hole-title">Hole ${h+1}</div>
+          <div class="hole-par">
+            <span class="muted">PAR</span>
+            <input data-par-hole="${h}" type="number" min="1" max="20" inputmode="numeric" value="${parVal}">
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>プレイヤー</th>
+              <th style="text-align:right;">打数</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${ps.map(p => {
+              const v = state.strokes[p.idx][h];
+              const display = Number.isFinite(v) ? v : "";
+              return `
+                <tr>
+                  <td class="name">${escapeHtml(p.name)}</td>
+                  <td>
+                    <div class="score-ctl">
+                      <button type="button" data-dec="${p.idx},${h}" class="ghost">−</button>
+                      <input data-score="${p.idx},${h}" type="number" min="0" max="99" inputmode="numeric" value="${display}" placeholder="-" />
+                      <button type="button" data-inc="${p.idx},${h}" class="ghost">＋</button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+      els.holesContainer.appendChild(holeDiv);
+    }
+
+    // Attach handlers for par inputs
+    els.holesContainer.querySelectorAll('input[data-par-hole]').forEach(input => {
+      input.addEventListener("input", (e) => {
+        const hole = Number(e.target.getAttribute("data-par-hole"));
+        const v = Number(e.target.value);
+        state.pars[hole] = Number.isFinite(v) ? v : 0;
+        save("PAR更新");
+        renderTotals();
+      });
+    });
+
+    // Score inputs +/- and direct edit
+    els.holesContainer.querySelectorAll('button[data-inc]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [pi, hi] = btn.getAttribute("data-inc").split(",").map(Number);
+        const cur = Number.isFinite(state.strokes[pi][hi]) ? state.strokes[pi][hi] : 0;
+        state.strokes[pi][hi] = Math.min(99, cur + 1);
+        save("スコア更新");
+        renderScoreCell(pi, hi);
+        renderTotals();
+      });
+    });
+
+    els.holesContainer.querySelectorAll('button[data-dec]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [pi, hi] = btn.getAttribute("data-dec").split(",").map(Number);
+        const cur = Number.isFinite(state.strokes[pi][hi]) ? state.strokes[pi][hi] : 0;
+        state.strokes[pi][hi] = Math.max(0, cur - 1);
+        save("スコア更新");
+        renderScoreCell(pi, hi);
+        renderTotals();
+      });
+    });
+
+    els.holesContainer.querySelectorAll('input[data-score]').forEach(input => {
+      input.addEventListener("input", (e) => {
+        const [pi, hi] = e.target.getAttribute("data-score").split(",").map(Number);
+        const v = Number(e.target.value);
+        state.strokes[pi][hi] = Number.isFinite(v) ? Math.max(0, Math.min(99, v)) : null;
+        save("スコア更新");
+        renderTotals();
+      });
+    });
+
+    renderTotals();
+    renderHeaderPills();
+  }
+
+  function renderScoreCell(pi, hi){
+    const selector = `input[data-score="${pi},${hi}"]`;
+    const input = els.holesContainer.querySelector(selector);
+    if (!input) return;
+    const v = state.strokes[pi][hi];
+    input.value = Number.isFinite(v) ? v : "";
+  }
+
+  function renderTotals(){
+    const ps = playersWithIndex();
+    const parSum = totalPar();
+
+    els.totalList.innerHTML = ps.map(p => {
+      const tot = playerTotal(p.idx);
+      const delta = tot - parSum;
+      const deltaText = (delta === 0) ? "±0" : (delta > 0 ? `+${delta}` : `${delta}`);
+      return `
+        <div class="kv">
+          <span>${escapeHtml(p.name)}</span>
+          <span>${tot} <span class="delta">(${deltaText})</span></span>
+        </div>
+      `;
+    }).join("") || `<div class="muted">プレイヤーが未設定です。</div>`;
+
+    els.parList.innerHTML = `
+      <div class="kv"><span>PAR合計</span><span>${parSum}</span></div>
+      <div class="kv"><span>内訳</span><span>${state.pars.map((v,i)=>`H${i+1}:${Number.isFinite(v)?v:0}`).join(" / ")}</span></div>
+    `;
+  }
+
+  // Setup screen listeners
+  function attachSetupListeners(){
+    // Auto-save on input
+    const autoSave = () => {
+      pullSetupFromUI();
+      save("自動保存");
+    };
+
+    els.roundName.addEventListener("input", autoSave);
+    els.roundDate.addEventListener("input", autoSave);
+    els.courseName.addEventListener("input", autoSave);
+    els.players.forEach(inp => inp.addEventListener("input", autoSave));
+    els.pars.forEach(inp => inp.addEventListener("input", autoSave));
+
+    els.btnParAll3.addEventListener("click", () => {
+      els.pars.forEach(i => i.value = 3);
+      pullSetupFromUI();
+      save("PAR一括(3)");
+    });
+    els.btnParAll4.addEventListener("click", () => {
+      els.pars.forEach(i => i.value = 4);
+      pullSetupFromUI();
+      save("PAR一括(4)");
+    });
+
+    els.btnResetAll.addEventListener("click", () => {
+      const ok = confirm("全データ（プレイヤー・PAR・スコア）を初期化します。よろしいですか？");
+      if (ok) resetAll();
+    });
+
+    els.btnGoScore.addEventListener("click", goToScore);
+
+    els.btnLoad.addEventListener("click", () => {
+      const ok = load();
+      if (!ok){
+        els.saveState.textContent = "保存データが見つかりませんでした";
+        return;
+      }
+      bindSetupToUI();
+      renderHeaderPills();
+      els.saveState.textContent = "保存データを読み込みました";
+    });
+  }
+
+  // Score screen listeners
+  function attachScoreListeners(){
+    els.btnBack.addEventListener("click", () => {
+      // keep state, just go back
+      bindSetupToUI();
+      goToSetup();
+    });
+    els.btnClearScores.addEventListener("click", () => {
+      const ok = confirm("スコア（打数）だけをクリアします。PARやプレイヤーは残ります。よろしいですか？");
+      if (ok) clearScoresOnly();
+    });
+  }
+
+  // Init
+  function init(){
+    // default date
+    els.roundDate.value = todayISO();
+
+    const ok = load();
+    if (ok){
+      bindSetupToUI();
+      renderHeaderPills();
+      els.saveState.textContent = "保存データを読み込みました";
+    } else {
+      // initial state -> UI
+      bindSetupToUI();
+      renderHeaderPills();
+      save("初期保存");
+    }
+
+    attachSetupListeners();
+    attachScoreListeners();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
